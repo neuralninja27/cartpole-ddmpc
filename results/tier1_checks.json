@@ -1,0 +1,8 @@
+{
+  "max_abs_u_ddmpc_minus_mpc_te": 1.7029115895184077e-09,
+  "max_abs_x_ddmpc_minus_mpc_te": 6.821448961247256e-11,
+  "max_abs_u_lqr_minus_mpc_lqr": 8.350573565962804e-10,
+  "max_abs_u_lqr_minus_mpc_te": 3.5573821264421817,
+  "eq4_worst_violation": -2.9116419019738216e-11,
+  "u_max_reached_by_any": false
+}
