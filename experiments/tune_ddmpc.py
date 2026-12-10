@@ -2,7 +2,7 @@
 
 Report every setting, including the ones that fail: the pattern of failures is a result.
 Tuning seeds are SEED_OFFSET + 0..seeds-1 (default 100..), disjoint from the evaluation seeds 0.. used by
-run_noise.py, run_roa.py and seed_diagnostic.py, so the tuned setting is not evaluated on its own tuning data.
+run_noise.py, so the tuned setting is not evaluated on its own tuning data.
 Writes results/tuning.csv.
 """
 from __future__ import annotations

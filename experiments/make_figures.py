@@ -64,62 +64,6 @@ def fig_tier1() -> None:
         print(json.dumps(json.loads(checks.read_text()), indent=2))
 
 
-def fig_roa() -> None:
-    df = _load("roa")
-    if df is None:
-        return
-    thetas = sorted(df.theta0.unique())
-    fig, ax = plt.subplots(figsize=(max(6.5, 1.2 * len(thetas) + 3), 3.2))
-    for i, c in enumerate(STYLE):
-        for j, th in enumerate(thetas):
-            r = df[(df.controller == c) & (df.theta0 == th)]
-            if r.empty:
-                continue
-            rate = float((~r.diverged.astype(bool)).mean())  # pole stays up; cart excursion is reported in roa_summary.csv
-            ax.scatter(j, i, s=520, marker="o", color=STYLE[c][0] if rate > 0 else "#b3261e", alpha=0.25 + 0.75 * rate,
-                       zorder=3)
-            ax.text(j, i, f"{100 * rate:.0f}%", ha="center", va="center", fontsize=8, zorder=4,
-                    color="white" if rate > 0.5 else "black")
-    ax.set_xticks(range(len(thetas)), [f"{t:g}" for t in thetas])
-    ax.set_yticks(range(len(STYLE)), [STYLE[c][3] for c in STYLE])
-    ax.invert_yaxis()
-    ax.set_xlabel("initial pole angle [rad]")
-    ax.set_title(f"Noise-free nonlinear plant: share of {int(df.seed.nunique())} seeds whose pole stays up "
-                 f"(|theta| < {np.degrees(df.theta_fail.iloc[0]) if 'theta_fail' in df else 90:.0f} deg)", fontsize=10)
-    fig.tight_layout()
-    fig.savefig(RESULTS / "fig_roa.png")
-    plt.close(fig)
-    # Pole-up share, median peak cart excursion and median final error per controller and initial angle.
-    summary = (df.assign(pole_up=~df.diverged.astype(bool))
-                 .groupby(["controller", "theta0"])
-                 .agg(pole_up=("pole_up", "mean"), median_peak_pos=("peak_pos", "median"),
-                      median_rms_final=("rms_final", "median"), runs=("seed", "size")))
-    summary.to_csv(RESULTS / "roa_summary.csv")
-
-
-def fig_seed_diagnostic() -> None:
-    df = _load("seed_diagnostic")
-    if df is None:
-        return
-    feats = ("s_min", "cond", "pe_strength")
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.6))
-    for ax, f in zip(axes, feats):
-        for e, mk in zip(sorted(df.noise_bound.unique()), ("o", "s", "^", "D")):
-            d = df[(df.noise_bound == e) & df.rms_final.notna()]
-            ax.scatter(d[f], d.rms_final, marker=mk, s=22, alpha=0.8, label=f"noise {e:g}")
-            bad = d[~d.ok]
-            ax.scatter(bad[f], bad.rms_final, marker="x", s=60, color="#b3261e", zorder=4)
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        ax.set_xlabel(f)
-        ax.set_ylabel("final RMS error")
-    axes[0].legend(frameon=False, fontsize=8)
-    fig.suptitle("Data-driven MPC final error vs features of the recorded data (red x: failed run)", fontsize=10)
-    fig.tight_layout()
-    fig.savefig(RESULTS / "fig_seed_diagnostic.png")
-    plt.close(fig)
-
-
 def fig_noise(name: str = "noise", title: str = "nonlinear plant") -> None:
     df = _load(name)
     if df is None:
@@ -207,7 +151,7 @@ def fig_tuning() -> None:
 
 
 def main() -> None:
-    for f in (fig_tier1, fig_roa, fig_noise, fig_timing, fig_tuning, fig_seed_diagnostic):
+    for f in (fig_tier1, fig_noise, fig_timing, fig_tuning):
         f()
     fig_noise("noise_lti", "linearised plant (control)")
     print("figures in", RESULTS)
