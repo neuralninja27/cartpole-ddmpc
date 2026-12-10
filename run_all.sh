@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Run the whole comparison: install, tests, noise-free comparison, tuning, noise sweeps, timing, figures.
 #
-#   ./run_all.sh               full run (about 40 minutes on 2 cores, less with more)
-#   QUICK=1 ./run_all.sh       tiny settings to check that everything runs (results are not meaningful)
+#   ./run_all.sh               full run
+#   QUICK=1 ./run_all.sh       tiny settings to check that everything runs (results may not be meaningful)
 #   SKIP_TESTS=1 ./run_all.sh  skip pytest (about 1 minute)
-#   WORKERS=8 ./run_all.sh     number of parallel processes (default: all cores)
+#   WORKERS=8 ./run_all.sh     number of parallel processes (default is all cores)
 #
-# Results are written to results/. Old CSVs and figures are deleted first so that no stale file survives.
+# Results are written to results/. Old CSVs and figures are deleted first so that no stale files remain.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-# A system Python with ROS or other site-packages can break pytest and imports: ignore it.
 unset PYTHONPATH
 export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 
