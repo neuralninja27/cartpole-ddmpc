@@ -21,7 +21,7 @@ poorly conditioned data (see Results). It is far slower than MPC, and it does no
 ## Scope
 - The guarantees of Berberich et al. hold for **LTI** systems: here the linearisation at the upright
   equilibrium. Nominal scheme: exponential stability (Thm 2). Noisy scheme: practical exponential stability
-  (Thm 3), **qualitative only** (its constants are not computable). **No guarantee is claimed or verified for
+  (Thm 3), **qualitative only** (its bounds are not explicit; Remark 6 calls computing them difficult in practice). **No guarantee is claimed or verified for
   the experiments below**: the regularisation weights are tuned empirically, not chosen by the conditions of
   the theorems.
 - The **nonlinear** cart-pole is used as plant, but the controller is linear and nothing nonlinear is
@@ -32,7 +32,8 @@ poorly conditioned data (see Results). It is far slower than MPC, and it does no
   removes a degenerate QP); the ridge weight `lam_alpha_eps` (the product lambda_alpha * eps_bar) is held fixed
   across noise levels instead of scaling with eps_bar (in eq. (6a) the weight is lambda_alpha * eps_bar, so it
   vanishes at eps_bar = 0; in the noise sweep it stays at 10 even for noise-free data). `lam_sigma` enters unscaled, as in
-  eq. (6a) (arXiv:1906.04679v3); following Remark 3, a large `lam_sigma` (1000) stands in for the dropped (6d).
+  eq. (6a) (arXiv:1906.04679v3); following Remark 3, a large `lam_sigma` (1000) stands in for the dropped (6d), which the paper says
+  typically works in practice but does not prove, so the guarantee does not formally cover these runs.
 - The controller measures the full state (`y = x`), the same measurement LQR and MPC use. Input limits
   only; no position constraint (the robust scheme has no output constraints).
 - Failure criteria (my choices, not from the paper):\
