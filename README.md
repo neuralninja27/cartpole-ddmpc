@@ -92,7 +92,7 @@ All numbers are from `./run_all.sh`; the CSVs are in `results/`. Initial pole an
   here, so the constraint is inactive and MPC reduces to LQR.
 - **Terminal equality vs LQR**: forcing the state to zero within the 1.4 s horizon makes the state converge
   faster (final error 0.011 against 0.128) at a 57% higher cost and twice the input effort. LQR minimises the
-  infinite-horizon cost, so no controller can have a lower cost when the constraints are inactive (the costs in the table are summed over 3s runs) 
+  infinite-horizon cost, so no controller can have a lower infinite-horizon cost when the constraints are inactive (the costs in the table are summed over the 3s run) 
 
 ![tier 1](results/fig_tier1_trajectories.png)
 
