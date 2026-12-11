@@ -124,12 +124,7 @@ the conditions of the stability theorem.
 ![noise](results/fig_noise.png)
 
 ### 3. Computation (`timing.csv`)
-Median solve time of the data-driven MPC at L = 75 and 400 samples: about 0.6 s with noisy data (0.19 s with
-noise-free linear data, section 1), against 3 to 6 ms for model-based MPC. With the 0.08 s available per solve
-(the data-driven MPC re-solves every 4 steps of 0.02 s), it is not real-time in this implementation. Its
-optimisation has one variable per column of the data matrix (322 here) instead of one per predicted input,
-and the solve time grows steeply with the horizon L (0.28 s at L = 50, 1.84 s at L = 125). Timing is
-machine-specific.
+Median solve time of the data-driven MPC at L = 75 and 400 samples: about 0.6 s with noisy data (0.19 s with noise-free linear data, section 1), against 3 to 6 ms for model-based MPC. With the 0.08 s available per solve (the data-driven MPC re-solves every 4 steps of 0.02 s), it is not real-time in this implementation. Its optimisation problem is dense: every predicted input and output is a combination of all columns of the data matrix, whereas model-based MPC is sparse (each dynamics constraint links only neighbouring time steps), which solvers exploit. With noisy data it also has more variables (322 coefficients plus 316 slack variables, against 359 for model-based MPC). The solve time grows steeply with the horizon L (0.28 s at L = 50, 1.84 s at L = 125). Timing is machine-specific.
 
 ![timing](results/fig_timing.png)
 
