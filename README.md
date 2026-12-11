@@ -59,13 +59,16 @@ runs everything (tests, the three experiments below, figures; about 40 minutes o
 The main steps on their own:
 ```
 cd experiments
-python run_tier1_lti.py                            # 1. noise-free comparison on the linearised plant
-python tune_ddmpc.py --workers 4 --seeds 5         # choose the regularisation weight (tuning seeds 100.., disjoint from evaluation seeds)
-python pick_best.py                                # prints the chosen <lam_alpha_eps> <dither>
-python run_noise.py --workers 4 --t-end 8 --lam-alpha-eps <chosen> --dither <chosen>                          # 2. noise sweep
-python run_noise.py --plant lti --out noise_lti --workers 4 --t-end 8 --lam-alpha-eps <chosen> --dither <chosen>  #    control experiment
-python run_timing.py                               # 3. computation time (run alone: parallel jobs distort timing)
-python make_figures.py                             # writes results/fig_*.png
+python run_tier1_lti.py                                 # 1. noise-free comparison on the linearised plant
+python tune_ddmpc.py --workers 4 --seeds 5              # choose the regularisation weight (tuning seeds 100.., disjoint from evaluation seeds)
+python pick_best.py                                     # prints the chosen <lam_alpha_eps> <dither>
+python run_noise.py --workers 4 --t-end 8 \             # 2. noise sweep
+      --lam-alpha-eps <chosen> --dither <chosen>   
+python run_noise.py --plant lti --out noise_lti \       # control experiment
+      --workers 4 --t-end 8 --lam-alpha-eps <chosen> \
+      --dither <chosen>  
+python run_timing.py                                    # 3. computation time (run alone: parallel jobs distort timing)
+python make_figures.py                                  # writes results/fig_*.png
 ```
 
 ## Fairness rules
