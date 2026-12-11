@@ -35,6 +35,10 @@ Three controllers for keeping a cart-pole upright, compared under identical cost
   uses the nonlinear cart-pole as plant, but at the initial angle of 0.1 rad it behaves like its linearisation
   (control experiment in section 2), so this is not a study of nonlinear control.
 - All controllers measure the full state (`y = x`). Input limit 15 N; no limit on the cart position.
+- The cart-pole is open-loop unstable, so the data experiment of the data-driven MPC is run in closed loop:
+  the LQR gain plus a random dither (1 N in section 1, 3 N in section 2). The data-driven MPC itself only
+  receives the recorded inputs and outputs; a test checks that any stabilising gain gives the same noise-free
+  controller.
 
 ## Setup
 The results in `results/` were produced with Python 3.12.3, numpy 2.5.5, scipy 1.18.1, cvxpy 1.9.4, clarabel 0.11.1,
@@ -55,13 +59,13 @@ runs everything (tests, the three experiments below, figures; about 40 minutes o
 The main steps on their own:
 ```
 cd experiments
-python run_tier1_lti.py                  # 1. noise-free comparison on the linearised plant
-python tune_ddmpc.py --workers 4         #    choose the regularisation weight (tuning seeds 100.., disjoint from evaluation seeds)
-python pick_best.py                      #    prints the chosen <lam_alpha_eps> <dither>
+python run_tier1_lti.py                            # 1. noise-free comparison on the linearised plant
+python tune_ddmpc.py --workers 4 --seeds 5         # choose the regularisation weight (tuning seeds 100.., disjoint from evaluation seeds)
+python pick_best.py                                # prints the chosen <lam_alpha_eps> <dither>
 python run_noise.py --workers 4 --t-end 8 --lam-alpha-eps <chosen> --dither <chosen>                          # 2. noise sweep
 python run_noise.py --plant lti --out noise_lti --workers 4 --t-end 8 --lam-alpha-eps <chosen> --dither <chosen>  #    control experiment
-python run_timing.py                     # 3. computation time (run alone: parallel jobs distort timing)
-python make_figures.py                   # writes results/fig_*.png
+python run_timing.py                               # 3. computation time (run alone: parallel jobs distort timing)
+python make_figures.py                             # writes results/fig_*.png
 ```
 
 ## Fairness rules
@@ -88,7 +92,7 @@ All numbers are from `./run_all.sh`; the CSVs are in `results/`. Initial pole an
   here, so the constraint is inactive and MPC reduces to LQR.
 - **Terminal equality vs LQR**: forcing the state to zero within the 1.4 s horizon makes the state converge
   faster (final error 0.011 against 0.128) at a 57% higher cost and twice the input effort. LQR minimises the
-  infinite-horizon cost, so no controller can have a lower cost when the constraints are inactive.
+  infinite-horizon cost, so no controller can have a lower cost when the constraints are inactive (the costs in the table are summed over 3s runs) 
 
 ![tier 1](results/fig_tier1_trajectories.png)
 
